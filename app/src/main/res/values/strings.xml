@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">شريط التنقل</string>
+    <string name="app_subtitle">أزرار التنقل والصوت أسفل الشاشة</string>
+
+    <string name="accessibility_service_label">شريط التنقل والصوت</string>
+    <string name="accessibility_service_description">يعرض شريطًا سفليًا يحتوي على أزرار الصفحة الرئيسية والرجوع والتطبيقات الحديثة ورفع وخفض الصوت. لا يقرأ التطبيق أي محتوى من شاشتك ولا يجمع أي بيانات شخصية.</string>
+
+    <!-- Status card -->
+    <string name="status_active_title">الشريط مفعّل ويعمل الآن</string>
+    <string name="status_active_desc">يظهر الشريط أسفل الشاشة في جميع التطبيقات.</string>
+    <string name="status_inactive_title">الخدمة غير مفعّلة بعد</string>
+    <string name="status_inactive_desc">فعّل خدمة إمكانية الوصول لتشغيل أزرار الرئيسية والرجوع والتطبيقات الحديثة والصوت.</string>
+    <string name="btn_enable_service">تفعيل خدمة إمكانية الوصول</string>
+    <string name="btn_manage_service">إدارة الخدمة في الإعدادات</string>
+
+    <!-- Disclosure dialog -->
+    <string name="disclosure_title">إذن خدمة إمكانية الوصول</string>
+    <string name="disclosure_message">يستخدم تطبيق «شريط التنقل» خدمة إمكانية الوصول فقط من أجل:\n\n• عرض شريط الأزرار أسفل الشاشة.\n• تنفيذ أوامر: الصفحة الرئيسية، الرجوع، والتطبيقات الحديثة.\n\nالتطبيق لا يقرأ محتوى الشاشة، ولا يسجل النقرات خارج الشريط، ولا يجمع أو يرسل أي بيانات شخصية.</string>
+    <string name="disclosure_continue">متابعة إلى الإعدادات</string>
+    <string name="disclosure_cancel">إلغاء</string>
+
+    <!-- Buttons -->
+    <string name="btn_home">الرئيسية</string>
+    <string name="btn_back">الرجوع</string>
+    <string name="btn_recents">التطبيقات</string>
+    <string name="btn_vol_down">خفض</string>
+    <string name="btn_vol_up">رفع</string>
+    <string name="btn_collapse">إخفاء الشريط مؤقتًا</string>
+    <string name="btn_expand">إظهار شريط التنقل</string>
+
+    <!-- Sections -->
+    <string name="section_preview">معاينة مباشرة للشريط</string>
+    <string name="preview_hint">الترتيب المعروض من اليسار لليمين • اضغط مطوّلًا على أزرار الصوت لتكرار الضغط</string>
+    <string name="section_controls">التحكم السريع</string>
+    <string name="section_appearance">المظهر والتصميم</string>
+    <string name="section_behavior">السلوك والصوت</string>
+
+    <!-- Settings labels -->
+    <string name="pref_show_bar">إظهار الشريط السفلي</string>
+    <string name="pref_show_bar_desc">يمكنك إخفاؤه أو إظهاره فورًا دون إيقاف الخدمة</string>
+    <string name="pref_show_labels">إظهار أسماء الأزرار أسفل الأيقونات</string>
+    <string name="pref_show_collapse_btn">إظهار زر طيّ / إخفاء مؤقت بجانب الشريط</string>
+    <string name="pref_haptic">اهتزاز خفيف عند اللمس</string>
+
+    <string name="pref_style_title">نمط الشريط</string>
+    <string name="style_pill">عائم بحواف دائرية</string>
+    <string name="style_docked">ممتد بعرض الشاشة</string>
+
+    <string name="pref_theme_title">لون الشريط</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_auto">تلقائي</string>
+
+    <string name="pref_order_title">ترتيب الأزرار</string>
+    <string name="order_requested">المطلوب (رئيسية • رجوع • تطبيقات • خفض • رفع)</string>
+    <string name="order_classic">كلاسيكي (رجوع • رئيسية • تطبيقات • خفض • رفع)</string>
+
+    <string name="pref_volume_stream_title">نوع الصوت عند الضغط</string>
+    <string name="stream_media">الوسائط</string>
+    <string name="stream_auto">تلقائي</string>
+    <string name="stream_ring">الرنين</string>
+
+    <string name="pref_height_format">ارتفاع الشريط: %1$d dp</string>
+    <string name="pref_opacity_format">وضوح الخلفية: %1$d%%</string>
+    <string name="pref_margin_format">المسافة من الأسفل: %1$d dp</string>
+    <string name="pref_icon_size_format">حجم الأيقونات: %1$d dp</string>
+
+    <string name="btn_reset_defaults">إعادة ضبط الإعدادات الافتراضية</string>
+    <string name="toast_reset_done">تمت إعادة ضبط الإعدادات</string>
+    <string name="toast_open_settings_error">تعذر فتح إعدادات إمكانية الوصول</string>
+    <string name="toast_preview_action">معاينة: %1$s</string>
+    <string name="footer_tip">ملاحظة: في أندرويد 13+ إذا ظهرت رسالة «إعداد مقيّد» عند التثبيت خارج المتجر، افتح معلومات التطبيق ← القائمة (⋮) ← السماح بالإعدادات المقيّدة.</string>
+</resources>

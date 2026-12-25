@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Floating bottom bar pill -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,44h52a10,10 0,0 1,10 10v0a10,10 0,0 1,-10 10h-52a10,10 0,0 1,-10 -10v0a10,10 0,0 1,10 -10z" />
+    <!-- Home dot -->
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M31,54m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+    <!-- Back arrow -->
+    <path
+        android:fillColor="#1E3A8A"
+        android:pathData="M46,50l-4,4l4,4v-8z" />
+    <!-- Recents square -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M51,50.5h7v7h-7z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#1E3A8A" />
+    <!-- Volume down bar -->
+    <path
+        android:fillColor="#64748B"
+        android:pathData="M65,53h6v2h-6z" />
+    <!-- Volume up plus -->
+    <path
+        android:fillColor="#2563EB"
+        android:pathData="M78,51h2v6h-2zM76,53h6v2h-6z" />
+</vector>
