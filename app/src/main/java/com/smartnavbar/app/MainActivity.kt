@@ -1,10 +1,15 @@
 package com.smartnavbar.app
 
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
+import android.service.quicksettings.TileService
 import android.text.TextUtils
 import android.view.HapticFeedbackConstants
 import android.widget.Toast
@@ -34,7 +39,9 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateServiceStatusCard()
+        updateBatteryCard()
         refreshPreview()
+        requestTileRefresh()
     }
 
     private fun setupControls() {
@@ -46,9 +53,18 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        binding.btnBatteryOpt.setOnClickListener {
+            requestBatteryOptimizationExemption()
+        }
+
+        binding.btnSystemNav.setOnClickListener {
+            openSystemNavigationSettings()
+        }
+
         binding.switchShowBar.setOnCheckedChangeListener { _, isChecked ->
             if (!isUpdatingUiFromPrefs) {
                 prefs.isBarEnabled = isChecked
+                requestTileRefresh()
             }
         }
 
@@ -149,6 +165,7 @@ class MainActivity : AppCompatActivity() {
         binding.btnReset.setOnClickListener {
             prefs.resetToDefaults()
             syncUiFromPrefs()
+            requestTileRefresh()
             Toast.makeText(this, R.string.toast_reset_done, Toast.LENGTH_SHORT).show()
         }
     }
@@ -256,6 +273,77 @@ class MainActivity : AppCompatActivity() {
             binding.statusDesc.setText(R.string.status_inactive_desc)
             binding.statusDesc.setTextColor(ContextCompat.getColor(this, R.color.status_inactive_text))
             binding.btnEnableService.setText(R.string.btn_enable_service)
+        }
+    }
+
+    private fun updateBatteryCard() {
+        val unrestricted = isIgnoringBatteryOptimizations()
+        if (unrestricted) {
+            binding.batteryDot.setBackgroundResource(R.drawable.ic_dot_active)
+            binding.batteryTitle.setText(R.string.battery_unrestricted_title)
+            binding.batteryDesc.setText(R.string.battery_unrestricted_desc)
+            binding.btnBatteryOpt.setText(R.string.btn_battery_settings)
+        } else {
+            binding.batteryDot.setBackgroundResource(R.drawable.ic_dot_inactive)
+            binding.batteryTitle.setText(R.string.battery_restricted_title)
+            binding.batteryDesc.setText(R.string.battery_restricted_desc)
+            binding.btnBatteryOpt.setText(R.string.btn_disable_battery_opt)
+        }
+    }
+
+    private fun isIgnoringBatteryOptimizations(): Boolean {
+        val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager ?: return false
+        return powerManager.isIgnoringBatteryOptimizations(packageName)
+    }
+
+    @SuppressLint("BatteryLife")
+    private fun requestBatteryOptimizationExemption() {
+        if (!isIgnoringBatteryOptimizations()) {
+            try {
+                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+                startActivity(intent)
+                return
+            } catch (_: Exception) {
+                // Fall back to general battery optimization settings
+            }
+        }
+
+        try {
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            try {
+                val appInfo = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+                startActivity(appInfo)
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(this, R.string.toast_battery_error, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun openSystemNavigationSettings() {
+        try {
+            startActivity(Intent("android.settings.SYSTEM_NAVIGATION_SETTINGS"))
+        } catch (_: ActivityNotFoundException) {
+            try {
+                startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS))
+            } catch (_: ActivityNotFoundException) {
+                Toast.makeText(this, R.string.toast_display_error, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun requestTileRefresh() {
+        try {
+            TileService.requestListeningState(
+                this,
+                ComponentName(this, NavBarTileService::class.java)
+            )
+        } catch (_: Exception) {
+            // Safe ignore if tile is not yet added by user
         }
     }
 

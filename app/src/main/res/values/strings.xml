@@ -66,6 +66,25 @@
     <string name="pref_margin_format">المسافة من الأسفل: %1$d dp</string>
     <string name="pref_icon_size_format">حجم الأيقونات: %1$d dp</string>
 
+    <!-- Quick Settings Tile -->
+    <string name="tile_label">شريط التنقل</string>
+    <string name="tile_subtitle_on">مفعّل</string>
+    <string name="tile_subtitle_off">مخفي</string>
+    <string name="tile_subtitle_disabled">غير مفعّل</string>
+
+    <!-- Permanent / Keep-running Card -->
+    <string name="section_permanent">التشغيل الدائم (بدل الافتراضي)</string>
+    <string name="battery_unrestricted_title">البطارية غير مقيّدة — محمي من الإغلاق</string>
+    <string name="battery_unrestricted_desc">لن يوقف النظام التطبيق في الخلفية وسيعمل باستمرار بعد إعادة التشغيل.</string>
+    <string name="battery_restricted_title">البطارية مقيّدة — قد يتوقف الشريط</string>
+    <string name="battery_restricted_desc">اضغط بالأسفل لإزالة قيود البطارية وضمان عمل الشريط بشكل دائم.</string>
+    <string name="btn_disable_battery_opt">منع إيقاف التطبيق في الخلفية</string>
+    <string name="btn_battery_settings">فتح إعدادات البطارية</string>
+    <string name="btn_system_nav_settings">إخفاء أزرار الهاتف الأصلية (إعدادات الشاشة)</string>
+    <string name="tile_hint">يمكنك إضافة زر «شريط التنقل» إلى شريط الإعدادات السريعة أعلى الهاتف لإظهار أو إخفاء الشريط بضغطة واحدة.</string>
+    <string name="toast_battery_error">تعذر فتح إعدادات البطارية</string>
+    <string name="toast_display_error">تعذر فتح إعدادات الشاشة</string>
+
     <string name="btn_reset_defaults">إعادة ضبط الإعدادات الافتراضية</string>
     <string name="toast_reset_done">تمت إعادة ضبط الإعدادات</string>
     <string name="toast_open_settings_error">تعذر فتح إعدادات إمكانية الوصول</string>

@@ -33,23 +33,28 @@ jobs:
       - name: Build Debug APK
         run: |
           gradle assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk SmartNavBar-v1.0.0.apk
+          cp app/build/outputs/apk/debug/app-debug.apk SmartNavBar-v1.1.0.apk
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: SmartNavBar-debug-apk
-          path: SmartNavBar-v1.0.0.apk
+          path: SmartNavBar-v1.1.0.apk
           if-no-files-found: error
 
       - name: Publish GitHub Release with APK
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: "شريط التنقل v1.0.0"
+          tag_name: v1.1.0
+          name: "شريط التنقل v1.1.0"
           body: |
-            الإصدار الأول من تطبيق **شريط التنقل والصوت (SmartNavBar)** لأندرويد 7.0 فأحدث.
+            تحديث **v1.1.0** لتطبيق **شريط التنقل والصوت (SmartNavBar)** لأندرويد 7.0 فأحدث.
+
+            ### الجديد في هذا الإصدار:
+            - **بطاقة التشغيل الدائم (بدل الافتراضي):** عرض حالة البطارية مباشرة + زر واحد لإزالة قيود البطارية ومنع إغلاق الشريط في الخلفية.
+            - **زر اختصار لإعدادات شريط التنقل بالهاتف:** لإخفاء الأزرار الثلاثة الأصلية والتبديل للإيماءات بسهولة.
+            - **زر في شريط الإعدادات السريعة (Quick Settings Tile):** إظهار أو إخفاء شريط التنقل بضغطة واحدة من شريط الإشعارات.
 
             ### الأزرار الخمسة:
             1. الصفحة الرئيسية
@@ -59,8 +64,8 @@ jobs:
             5. زر رفع الصوت (مع دعم الضغط المطوّل)
 
             ### طريقة التثبيت والتفعيل:
-            1. حمّل ملف `SmartNavBar-v1.0.0.apk` وثبّته على هاتفك.
-            2. افتح تطبيق **شريط التنقل** ← **تفعيل خدمة إمكانية الوصول** ← **شريط التنقل والصوت**.
-            3. في أندرويد 13+ إذا ظهرت رسالة «إعداد مقيّد»، افتح **معلومات التطبيق** ← القائمة **(⋮)** ← **السماح بالإعدادات المقيّدة**.
-          files: SmartNavBar-v1.0.0.apk
+            1. حمّل ملف `SmartNavBar-v1.1.0.apk` وثبّته على هاتفك (سيتم التحديث مباشرة فوق v1.0.0 مع الاحتفاظ بإعداداتك).
+            2. افتح **شريط التنقل** ← اضغط **منع إيقاف التطبيق في الخلفية**.
+            3. اسحب شريط الإشعارات وأضف زر **شريط التنقل** للإعدادات السريعة إن رغبت.
+          files: SmartNavBar-v1.1.0.apk
           make_latest: 'true'
