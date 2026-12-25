@@ -13,21 +13,30 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SmartNavBar">
 
+        <!-- excludeFromRecents keeps "Clear All" / swiping Recents from killing the overlay service -->
         <activity
             android:name=".MainActivity"
+            android:autoRemoveFromRecents="true"
+            android:excludeFromRecents="true"
             android:exported="true"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
         </activity>
 
+        <!-- stopWithTask=false ensures Android never tears down the bar when closing MainActivity -->
         <service
             android:name=".NavBarAccessibilityService"
             android:exported="false"
             android:label="@string/accessibility_service_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:stopWithTask="false">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>

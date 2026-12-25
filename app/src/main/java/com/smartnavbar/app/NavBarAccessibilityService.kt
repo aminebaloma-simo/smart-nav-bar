@@ -2,7 +2,10 @@ package com.smartnavbar.app
 
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.PixelFormat
@@ -18,11 +21,15 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import androidx.core.content.ContextCompat
 
 /**
  * Displays a customizable bottom bar overlay using TYPE_ACCESSIBILITY_OVERLAY
  * (no separate SYSTEM_ALERT_WINDOW permission needed) with Home, Back, Recents,
  * Volume Down, and Volume Up actions.
+ *
+ * Includes self-healing window attachment so closing MainActivity, unlocking the screen,
+ * or transient WindowManager errors never leave the bar permanently hidden.
  */
 class NavBarAccessibilityService : AccessibilityService(),
     SharedPreferences.OnSharedPreferenceChangeListener {
@@ -33,10 +40,26 @@ class NavBarAccessibilityService : AccessibilityService(),
 
     private var overlayView: View? = null
     private var layoutParams: WindowManager.LayoutParams? = null
+    private var isOverlayAttached = false
     private var isCollapsed = false
+    private var isReceiverRegistered = false
+    private var addRetryCount = 0
 
     private val handler = Handler(Looper.getMainLooper())
     private var activeRepeatRunnable: Runnable? = null
+    private var pendingRetryRunnable: Runnable? = null
+
+    private val systemStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_ON,
+                Intent.ACTION_USER_PRESENT,
+                ACTION_ENSURE_OVERLAY -> {
+                    handler.postDelayed({ ensureOverlayState() }, 150L)
+                }
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -48,47 +71,71 @@ class NavBarAccessibilityService : AccessibilityService(),
     override fun onServiceConnected() {
         super.onServiceConnected()
         isServiceRunning = true
+        addRetryCount = 0
         prefs.prefs.registerOnSharedPreferenceChangeListener(this)
-        updateOverlayVisibility()
+        registerSystemReceiver()
+        ensureOverlayState()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // Intentionally empty: this service only displays the bottom control bar
-        // and executes explicit user taps via performGlobalAction / AudioManager.
+        // Intentionally empty to keep battery usage near zero.
     }
 
     override fun onInterrupt() {
         stopVolumeRepeat()
     }
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        // Ensure the bar stays visible even if the user closes MainActivity from Recents.
+        handler.postDelayed({ ensureOverlayState() }, 250L)
+    }
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        overlayView?.let { view ->
+        val view = overlayView
+        if (view != null && isOverlayAttached) {
             NavBarStyler.applyStyle(this, view, prefs, isPreview = false)
             updateWindowLayout()
+        } else {
+            ensureOverlayState()
         }
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         if (key == NavBarPrefs.KEY_BAR_ENABLED) {
             isCollapsed = false
-            updateOverlayVisibility()
+            ensureOverlayState()
             return
         }
-        overlayView?.let { view ->
+        val view = overlayView
+        if (view != null && isOverlayAttached) {
             if (!prefs.showCollapseButton && isCollapsed) {
                 isCollapsed = false
                 applyCollapseState(view)
             }
             NavBarStyler.applyStyle(this, view, prefs, isPreview = false)
             updateWindowLayout()
+        } else {
+            ensureOverlayState()
         }
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        cleanupServiceState()
+        return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        cleanupServiceState()
+    }
+
+    private fun cleanupServiceState() {
         isServiceRunning = false
         stopVolumeRepeat()
+        cancelPendingRetry()
+        unregisterSystemReceiver()
         try {
             prefs.prefs.unregisterOnSharedPreferenceChangeListener(this)
         } catch (_: Exception) {
@@ -97,18 +144,51 @@ class NavBarAccessibilityService : AccessibilityService(),
         removeOverlay()
     }
 
-    private fun updateOverlayVisibility() {
+    private fun registerSystemReceiver() {
+        if (isReceiverRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_USER_PRESENT)
+            addAction(ACTION_ENSURE_OVERLAY)
+        }
+        try {
+            ContextCompat.registerReceiver(
+                this,
+                systemStateReceiver,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            isReceiverRegistered = true
+        } catch (_: Exception) {
+            // Fallback safe ignore
+        }
+    }
+
+    private fun unregisterSystemReceiver() {
+        if (!isReceiverRegistered) return
+        try {
+            unregisterReceiver(systemStateReceiver)
+        } catch (_: Exception) {
+            // Already unregistered
+        } finally {
+            isReceiverRegistered = false
+        }
+    }
+
+    private fun ensureOverlayState() {
+        if (!isServiceRunning) return
         if (prefs.isBarEnabled) {
-            if (overlayView == null) {
+            val view = overlayView
+            if (view == null || !isOverlayAttached) {
+                removeOverlay()
                 showOverlay()
             } else {
-                overlayView?.let {
-                    NavBarStyler.applyStyle(this, it, prefs, isPreview = false)
-                    applyCollapseState(it)
-                    updateWindowLayout()
-                }
+                NavBarStyler.applyStyle(this, view, prefs, isPreview = false)
+                applyCollapseState(view)
+                updateWindowLayout()
             }
         } else {
+            cancelPendingRetry()
             stopVolumeRepeat()
             removeOverlay()
         }
@@ -118,6 +198,24 @@ class NavBarAccessibilityService : AccessibilityService(),
     private fun showOverlay() {
         val view = LayoutInflater.from(this).inflate(R.layout.overlay_navbar, null, false)
         overlayView = view
+
+        view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                if (v === overlayView) {
+                    isOverlayAttached = true
+                    addRetryCount = 0
+                }
+            }
+
+            override fun onViewDetachedFromWindow(v: View) {
+                if (v === overlayView) {
+                    isOverlayAttached = false
+                    if (isServiceRunning && prefs.isBarEnabled) {
+                        scheduleRetry()
+                    }
+                }
+            }
+        })
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -138,10 +236,35 @@ class NavBarAccessibilityService : AccessibilityService(),
 
         try {
             windowManager.addView(view, params)
+            isOverlayAttached = true
+            addRetryCount = 0
+            cancelPendingRetry()
         } catch (_: Exception) {
             overlayView = null
             layoutParams = null
+            isOverlayAttached = false
+            scheduleRetry()
         }
+    }
+
+    private fun scheduleRetry() {
+        if (!isServiceRunning || !prefs.isBarEnabled || addRetryCount >= MAX_ADD_RETRIES) return
+        cancelPendingRetry()
+        addRetryCount++
+        val delayMs = 300L * addRetryCount
+        val runnable = Runnable {
+            pendingRetryRunnable = null
+            if (isServiceRunning && prefs.isBarEnabled && !isOverlayAttached) {
+                ensureOverlayState()
+            }
+        }
+        pendingRetryRunnable = runnable
+        handler.postDelayed(runnable, delayMs)
+    }
+
+    private fun cancelPendingRetry() {
+        pendingRetryRunnable?.let { handler.removeCallbacks(it) }
+        pendingRetryRunnable = null
     }
 
     private fun wireButtons(view: View) {
@@ -262,6 +385,7 @@ class NavBarAccessibilityService : AccessibilityService(),
     private fun updateWindowLayout() {
         val view = overlayView ?: return
         val params = layoutParams ?: return
+        if (!isOverlayAttached) return
         try {
             params.width = if (isCollapsed) {
                 WindowManager.LayoutParams.WRAP_CONTENT
@@ -270,12 +394,17 @@ class NavBarAccessibilityService : AccessibilityService(),
             }
             windowManager.updateViewLayout(view, params)
         } catch (_: Exception) {
-            // Ignore if window has already been detached
+            isOverlayAttached = false
+            scheduleRetry()
         }
     }
 
     private fun removeOverlay() {
-        val view = overlayView ?: return
+        val view = overlayView ?: run {
+            isOverlayAttached = false
+            layoutParams = null
+            return
+        }
         try {
             windowManager.removeView(view)
         } catch (_: Exception) {
@@ -283,6 +412,7 @@ class NavBarAccessibilityService : AccessibilityService(),
         } finally {
             overlayView = null
             layoutParams = null
+            isOverlayAttached = false
         }
     }
 
@@ -293,8 +423,11 @@ class NavBarAccessibilityService : AccessibilityService(),
     }
 
     companion object {
+        const val ACTION_ENSURE_OVERLAY = "com.smartnavbar.app.ACTION_ENSURE_OVERLAY"
+
         private const val VOLUME_INITIAL_REPEAT_DELAY_MS = 400L
         private const val VOLUME_REPEAT_INTERVAL_MS = 120L
+        private const val MAX_ADD_RETRIES = 4
 
         @Volatile
         var isServiceRunning: Boolean = false

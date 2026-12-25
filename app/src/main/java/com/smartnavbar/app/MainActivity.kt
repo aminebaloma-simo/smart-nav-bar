@@ -42,6 +42,12 @@ class MainActivity : AppCompatActivity() {
         updateBatteryCard()
         refreshPreview()
         requestTileRefresh()
+        sendEnsureOverlayBroadcast()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        sendEnsureOverlayBroadcast()
     }
 
     private fun setupControls() {
@@ -59,6 +65,10 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnSystemNav.setOnClickListener {
             openSystemNavigationSettings()
+        }
+
+        binding.btnAppInfo.setOnClickListener {
+            openAppInfoSettings()
         }
 
         binding.switchShowBar.setOnCheckedChangeListener { _, isChecked ->
@@ -333,6 +343,28 @@ class MainActivity : AppCompatActivity() {
             } catch (_: ActivityNotFoundException) {
                 Toast.makeText(this, R.string.toast_display_error, Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    private fun openAppInfoSettings() {
+        try {
+            val appInfo = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:$packageName")
+            }
+            startActivity(appInfo)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.toast_battery_error, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun sendEnsureOverlayBroadcast() {
+        try {
+            val intent = Intent(NavBarAccessibilityService.ACTION_ENSURE_OVERLAY).apply {
+                setPackage(packageName)
+            }
+            sendBroadcast(intent)
+        } catch (_: Exception) {
+            // Safe ignore if service is not bound yet
         }
     }
 

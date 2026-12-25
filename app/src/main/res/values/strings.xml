@@ -81,7 +81,8 @@
     <string name="btn_disable_battery_opt">منع إيقاف التطبيق في الخلفية</string>
     <string name="btn_battery_settings">فتح إعدادات البطارية</string>
     <string name="btn_system_nav_settings">إخفاء أزرار الهاتف الأصلية (إعدادات الشاشة)</string>
-    <string name="tile_hint">يمكنك إضافة زر «شريط التنقل» إلى شريط الإعدادات السريعة أعلى الهاتف لإظهار أو إخفاء الشريط بضغطة واحدة.</string>
+    <string name="btn_app_info_settings">معلومات التطبيق / التشغيل التلقائي (Xiaomi • Oppo • Samsung)</string>
+    <string name="tile_hint">ميزة جديدة (v1.2): عند الخروج من التطبيق أو إغلاق التطبيقات الحديثة لن يختفي الشريط. يمكنك أيضًا إظهاره/إخفاؤه من زر الإعدادات السريعة أعلى الهاتف.</string>
     <string name="toast_battery_error">تعذر فتح إعدادات البطارية</string>
     <string name="toast_display_error">تعذر فتح إعدادات الشاشة</string>
 
