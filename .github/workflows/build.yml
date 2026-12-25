@@ -3,9 +3,13 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -21,20 +25,42 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Set up Gradle 8.8
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk SmartNavBar-v1.0.0.apk
 
-      - name: Upload Debug APK
+      - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: SmartNavBar-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: SmartNavBar-v1.0.0.apk
           if-no-files-found: error
+
+      - name: Publish GitHub Release with APK
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: "شريط التنقل v1.0.0"
+          body: |
+            الإصدار الأول من تطبيق **شريط التنقل والصوت (SmartNavBar)** لأندرويد 7.0 فأحدث.
+
+            ### الأزرار الخمسة:
+            1. الصفحة الرئيسية
+            2. زر الرجوع إلى الخلف
+            3. زر التطبيقات خلف الشاشة
+            4. زر خفض الصوت (مع دعم الضغط المطوّل)
+            5. زر رفع الصوت (مع دعم الضغط المطوّل)
+
+            ### طريقة التثبيت والتفعيل:
+            1. حمّل ملف `SmartNavBar-v1.0.0.apk` وثبّته على هاتفك.
+            2. افتح تطبيق **شريط التنقل** ← **تفعيل خدمة إمكانية الوصول** ← **شريط التنقل والصوت**.
+            3. في أندرويد 13+ إذا ظهرت رسالة «إعداد مقيّد»، افتح **معلومات التطبيق** ← القائمة **(⋮)** ← **السماح بالإعدادات المقيّدة**.
+          files: SmartNavBar-v1.0.0.apk
+          make_latest: 'true'
